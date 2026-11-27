@@ -41,6 +41,9 @@
 #include <windows.h>
 #pragma comment(lib, "iphlpapi.lib")
 #pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
 #endif
 
 REXCVAR_DEFINE_BOOL(rewor_online, false, "re-wor",
@@ -147,7 +150,11 @@ uint64_t MakeXuid(uint32_t ip) {
 }
 
 void SetEnv(const char* name, const std::string& value) {
+#ifdef _WIN32
   _putenv_s(name, value.c_str());
+#else
+  setenv(name, value.c_str(), 1);
+#endif
 }
 
 }  // namespace

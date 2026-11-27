@@ -73,7 +73,7 @@ void PushMenuFont(int kind) {
 uint32_t Load32(const uint8_t* base, uint32_t address) {
   uint32_t value;
   std::memcpy(&value, base + address, 4);
-  return _byteswap_ulong(value);
+  return __builtin_bswap32(value);
 }
 
 // One of the table object's two hash tables: { u32 bits, entry* buckets, ...,

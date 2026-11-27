@@ -22,7 +22,13 @@
 #include <rex/cvar.h>
 #include <rex/ppc/context.h>
 
+#if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
+#define REWOR_SPIN_PAUSE() _mm_pause()
+#else
+#define REWOR_SPIN_PAUSE() __asm__ __volatile__("yield")
+#endif
+#include <thread>
 
 #include <algorithm>
 #include <chrono>
@@ -82,6 +88,8 @@ void ShortSleep(std::chrono::microseconds duration) {
     }
   }
   Sleep(0);
+#else
+  std::this_thread::sleep_for(duration);
 #endif
 }
 
@@ -98,7 +106,7 @@ void SpinOrSleep(WaitState& state) {
   state.last = now;
   const int32_t spin_us = std::max(0, REXCVAR_GET(rewor_wait_spin_us));
   if (now - state.start < std::chrono::microseconds(spin_us)) {
-    _mm_pause();
+    REWOR_SPIN_PAUSE();
     return;
   }
   ShortSleep(std::chrono::microseconds(sleep_us));

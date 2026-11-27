@@ -168,9 +168,14 @@ Windows, with Visual Studio 2022 Build Tools (C++), LLVM/Clang, CMake and Ninja.
    ```
    The native renderer ([NativeXRenderer](https://github.com/ElGuslml/NativeXRenderer) by ElGuslml, MIT, the
    `native_x_renderer` submodule) needs the SDK built from source: run `git submodule update --init --recursive`,
-   apply `sdk
-ative-x-renderer.patch` inside `native_x_renderer`, and add
+   apply `sdk\native-x-renderer.patch` inside `native_x_renderer`, and add
    `-DREXSDK_DIR=<sdk> -DREWOR_NATIVE_X_RENDERER=ON` to the configure line. Without it, the game draws with Xenos only.
+
+   **Profile-guided optimization** (optional, about +30% FPS in a song on a 2-core notebook): configure once with
+   `-DREWOR_PGO_GENERATE=ON`, play for a few minutes with `LLVM_PROFILE_FILE=rewor.profraw` and
+   `REWOR_PGO_DUMP_EVERY=30` set (the game writes the profile every 30 s; keep the last snapshot in the file), run
+   `llvm-profdata merge -o rewor.profdata rewor.profraw`, then build again with
+   `-DREWOR_PGO_GENERATE=OFF -DREWOR_PGO_PROFILE=<path>\rewor.profdata`.
 3. **The launcher** (C#, built with the compiler that comes with Windows):
    ```bat
    %WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /codepage:65001 /win32icon:launcher\launcher.ico /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /out:"Erased Reboot Version.exe" launcher\*.cs

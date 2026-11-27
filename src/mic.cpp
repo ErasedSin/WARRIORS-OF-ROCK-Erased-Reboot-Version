@@ -269,7 +269,9 @@ int ReaderMain() {
   std::vector<int16_t> pcm;
   using Clock = std::chrono::steady_clock;
   auto next_due = Clock::now();
+#ifdef _WIN32
   timeBeginPeriod(1);
+#endif
   for (;;) {
     uint32_t request = 0;
     {
@@ -278,7 +280,11 @@ int ReaderMain() {
     }
     const auto now = Clock::now();
     if (!request || now < next_due) {
+#ifdef _WIN32
       Sleep(1);
+#else
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+#endif
       continue;
     }
     {

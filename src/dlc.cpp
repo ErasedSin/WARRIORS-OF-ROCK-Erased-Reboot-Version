@@ -133,7 +133,7 @@ std::string Stamp(const std::filesystem::path& file) {
   std::error_code ec;
   const auto size = std::filesystem::file_size(file, ec);
   const auto time = std::filesystem::last_write_time(file, ec).time_since_epoch().count();
-  return file.filename().string() + "|" + std::to_string(size) + "|" + std::to_string(time);
+  return file.filename().string() + "|" + std::to_string(size) + "|" + std::to_string(static_cast<long long>(time));
 }
 
 // The content InstallContent makes of a package with this file name.

@@ -610,9 +610,13 @@ class ReWorApp : public rex::ReXApp {
     // is re_wor.toml next to the exe.
     std::filesystem::path config = config_path_;
     if (config.empty()) {
+#ifdef _WIN32
       wchar_t exe[MAX_PATH] = {};
       GetModuleFileNameW(nullptr, exe, MAX_PATH);
       config = std::filesystem::path(exe).parent_path() / "re_wor.toml";
+#else
+      config = rex::filesystem::GetExecutableFolder() / "re_wor.toml";
+#endif
     }
     options_menu_ = CreateOptionsMenu(drawer, config, [this, drawer](bool show) {
       if (show && !fps_counter_) {
